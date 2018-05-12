@@ -21,7 +21,15 @@
 		"TechRequirements": [
 			"TownHall"
 		],
-		"Value": 50
+		"Value": 50,
+		"ShortName": "NPC",
+		"Color":
+		{
+			"B": 0,
+			"G": 165,
+			"R": 208,
+			"A": 255
+		}
 	},
 	{
 		"Name": "MeleInfantry",
@@ -45,7 +53,15 @@
 		"TechRequirements": [
 			"Barracks"
 		],
-		"Value": 30
+		"Value": 30,
+		"ShortName": "Mele",
+		"Color":
+		{
+			"B": 214,
+			"G": 216,
+			"R": 0,
+			"A": 255
+		}
 	},
 	{
 		"Name": "RifleInfantry",
@@ -69,7 +85,15 @@
 		"TechRequirements": [
 			"Barracks"
 		],
-		"Value": 30
+		"Value": 30,
+		"ShortName": "Rif",
+		"Color":
+		{
+			"B": 151,
+			"G": 0,
+			"R": 136,
+			"A": 255
+		}
 	},
 	{
 		"Name": "BowInfantry",
@@ -93,7 +117,15 @@
 		"TechRequirements": [
 			"Barracks"
 		],
-		"Value": 30
+		"Value": 30,
+		"ShortName": "Bow",
+		"Color":
+		{
+			"B": 213,
+			"G": 132,
+			"R": 208,
+			"A": 255
+		}
 	},
 	{
 		"Name": "TownHall",
@@ -115,7 +147,15 @@
 		"MaxBuildAmount": 10,
 		"Shortcut": "Q",
 		"TechRequirements": [],
-		"Value": 500
+		"Value": 500,
+		"ShortName": "Hall",
+		"Color":
+		{
+			"B": 235,
+			"G": 255,
+			"R": 0,
+			"A": 255
+		}
 	},
 	{
 		"Name": "Shack",
@@ -137,7 +177,15 @@
 		"MaxBuildAmount": 0,
 		"Shortcut": "P",
 		"TechRequirements": [],
-		"Value": 50
+		"Value": 50,
+		"ShortName": "Shac",
+		"Color":
+		{
+			"B": 209,
+			"G": 255,
+			"R": 255,
+			"A": 255
+		}
 	},
 	{
 		"Name": "ConstructionOffice",
@@ -161,7 +209,15 @@
 		"TechRequirements": [
 			"TownHall"
 		],
-		"Value": 200
+		"Value": 200,
+		"ShortName": "Cons",
+		"Color":
+		{
+			"B": 241,
+			"G": 189,
+			"R": 133,
+			"A": 255
+		}
 	},
 	{
 		"Name": "MiningShack",
@@ -185,7 +241,15 @@
 		"TechRequirements": [
 			"ConstructionOffice"
 		],
-		"Value": 150
+		"Value": 150,
+		"ShortName": "Mine",
+		"Color":
+		{
+			"B": 203,
+			"G": 186,
+			"R": 103,
+			"A": 255
+		}
 	},
 	{
 		"Name": "Apartment",
@@ -209,7 +273,15 @@
 		"TechRequirements": [
 			"ConstructionOffice"
 		],
-		"Value": 80
+		"Value": 80,
+		"ShortName": "Apar",
+		"Color":
+		{
+			"B": 162,
+			"G": 233,
+			"R": 255,
+			"A": 255
+		}
 	},
 	{
 		"Name": "Barracks",
@@ -233,7 +305,15 @@
 		"TechRequirements": [
 			"ConstructionOffice"
 		],
-		"Value": 400
+		"Value": 400,
+		"ShortName": "Barr",
+		"Color":
+		{
+			"B": 255,
+			"G": 0,
+			"R": 156,
+			"A": 255
+		}
 	},
 	{
 		"Name": "Sentry",
@@ -257,6 +337,14 @@
 		"TechRequirements": [
 			"Barracks"
 		],
-		"Value": 100
+		"Value": 100,
+		"ShortName": "Sent",
+		"Color":
+		{
+			"B": 0,
+			"G": 196,
+			"R": 255,
+			"A": 255
+		}
 	}
 ]
