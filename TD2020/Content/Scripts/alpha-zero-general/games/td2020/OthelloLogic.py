@@ -10,9 +10,11 @@ Board data:
 Squares are stored and manipulated as (x,y) tuples.
 x is the column, y is the row.
 """
+from games.td2020.src.Grid import Grid
+from games.td2020.src.Actors import Granite
 
 
-class Board:
+class BoardNumeric:
     # list of all 8 directions on the board, as (x,y) offsets
     __directions = [(1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1), (0, 1)]
 
@@ -47,7 +49,7 @@ class Board:
                     count -= 1
         return count
 
-    def get_legal_moves(self, color):
+    def get_legal_moves_numeric(self, color):
         """Returns all the legal moves for the given color.
         (1 for white, -1 for black
         """
@@ -57,20 +59,20 @@ class Board:
         for y in range(self.n):
             for x in range(self.n):
                 if self[x][y] == color:
-                    newmoves = self.get_moves_for_square((x, y))
+                    newmoves = self._get_moves_for_square((x, y))
                     moves.update(newmoves)
         return list(moves)
 
-    def has_legal_moves(self, color):
+    def has_legal_moves_numeric(self, color):
         for y in range(self.n):
             for x in range(self.n):
                 if self[x][y] == color:
-                    newmoves = self.get_moves_for_square((x, y))
+                    newmoves = self._get_moves_for_square((x, y))
                     if len(newmoves) > 0:
                         return True
         return False
 
-    def get_moves_for_square(self, square):
+    def _get_moves_for_square(self, square):
         """Returns all the legal moves that use the given square as a base.
         That is, if the given square is (3,4) and it contains a black piece,
         and (3,5) and (3,6) contain white pieces, and (3,7) is empty, one
@@ -97,7 +99,7 @@ class Board:
         # return the generated move list
         return moves
 
-    def execute_move(self, move, color):
+    def execute_move_numeric(self, move, color):
         """Perform the given move on the board; flips pieces as necessary.
         color gives the color pf the piece to play (1=white,-1=black)
         """
@@ -121,7 +123,7 @@ class Board:
         color = self[x][y]
         flips = []
 
-        for x, y in Board._increment_move(origin, direction, self.n):
+        for x, y in BoardNumeric._increment_move(origin, direction, self.n):
             if self[x][y] == 0:
                 if flips:
                     # print("Found", x,y)
@@ -140,7 +142,7 @@ class Board:
         # initialize variables
         flips = [origin]
 
-        for x, y in Board._increment_move(origin, direction, self.n):
+        for x, y in BoardNumeric._increment_move(origin, direction, self.n):
             # print(x,y)
             if self[x][y] == 0:
                 return []
@@ -163,3 +165,62 @@ class Board:
             yield move
             move = list(map(sum, zip(move, direction)))
             # move = (move[0]+direction[0],move[1]+direction[1])
+
+    def display(self):
+        # display_obj(board)
+
+        n = self.n
+
+        for y in range(n):
+            print(y, "|", end="")
+        print("")
+        print(" -----------------------")
+        for y in range(n):
+            print(y, "|", end="")  # print the row #
+            for x in range(n):
+                piece = self[y][x]  # get the piece to print
+                if piece == -1:
+                    print("B ", end="")
+                elif piece == 1:
+                    print("W ", end="")
+                else:
+                    if x == n:
+                        print("-", end="")
+                    else:
+                        print("- ", end="")
+            print("|")
+
+        print("   -----------------------")
+
+
+class Board:
+    def __init__(self, n=3):
+        self.num_board = BoardNumeric(n)
+        self.obj_board: Grid = Grid(n, n)
+
+        # Object grid create:
+        self.obj_board[int(n / 2)][int(n / 2)].actors.append(Granite(int(n / 2), int(n / 2)))
+        self.obj_board.spawn_players()
+
+    def __getitem__(self, index):
+        return self.num_board.pieces[index]
+
+    def get_legal_moves(self, color):
+        # print("Getting legal moves:")
+        # print(self.obj_board.get_legal_moves_obj(color)) # TODO
+
+        return self.num_board.get_legal_moves_numeric(color)
+
+    def has_legal_moves(self, color):
+        # return len(self.obj_board.get_legal_moves_obj(color)) > 0
+
+        return self.num_board.has_legal_moves_numeric(color)
+
+    def execute_move(self, move, color):
+        # self.obj_board.execute_move_obj(move,color)
+        # todo - after updating move in obj board, return numeric value of board
+
+        self.num_board.execute_move_numeric(move, color)
+
+    def countDiff(self, color):
+        return self.num_board.countDiff(color)

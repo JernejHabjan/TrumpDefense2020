@@ -1,23 +1,14 @@
 from __future__ import print_function
 import sys
-from Game import Game
-from .TicTacToeLogic import Board
 import numpy as np
+from Game import Game
+from .OthelloLogic import Board
 
 sys.path.append('..')
-"""
-Game class implementation for the game of TicTacToe.
-Based on the OthelloGame then getGameEnded() was adapted to new rules.
-
-Author: Evgeny Tyurin, github.com/evg-tyurin
-Date: Jan 5, 2018.
-
-Based on the OthelloGame by Surag Nair.
-"""
 
 
-class TicTacToeGame(Game):
-    def __init__(self, n=3):
+class OthelloGame(Game):
+    def __init__(self, n):
         super().__init__()
         self.n = n
 
@@ -25,16 +16,16 @@ class TicTacToeGame(Game):
         # return initial board (numpy board)
         return Board(self.n)
 
-    def getBoardSize(self) -> tuple:
+    def getBoardSize(self):
         # (a,b) tuple
         return self.n, self.n
 
-    def getActionSize(self) -> int:
+    def getActionSize(self):
         # return number of actions
         return self.n * self.n + 1
 
     def getNextState(self, board, player: int, action: int):
-        if type(board) is not np.ndarray:  # TODO - IS THIS OK ??????
+        if type(board) is not np.ndarray:  # TODO - done -> object to array
             board = board.num_board.pieces
 
         # if player takes action on board, return next (board,player)
@@ -45,7 +36,6 @@ class TicTacToeGame(Game):
         b.num_board.pieces = np.copy(board)
         move = (int(action / self.n), action % self.n)
         b.execute_move(move, player)
-
         return b, -player
 
     def getValidMoves(self, board, player: int) -> np.array:
@@ -62,28 +52,25 @@ class TicTacToeGame(Game):
         return np.array(valids)
 
     def getGameEnded(self, board, player: int) -> float:
-
-        if type(board) is not np.ndarray:  # TODO - IS THIS OK ??????
+        if type(board) is not np.ndarray:  # TODO - done -> object to array
             board = board.num_board.pieces
 
         # return 0 if not ended, 1 if player 1 won, -1 if player 1 lost
         # player = 1
         b = Board(self.n)
         b.num_board.pieces = np.copy(board)
-
-        if b.is_win(player):
-            return 1
-        if b.is_win(-player):
-            return -1
-        if b.has_legal_moves():
+        if b.has_legal_moves(player):
             return 0
-        # draw has a very little value 
-        return 1e-4
+        if b.has_legal_moves(-player):
+            return 0
+        if b.countDiff(player) > 0:
+            return 1
+        return -1
 
     def getCanonicalForm(self, board, player: int) -> np.ndarray:
         # return state if player==1, else return -state if player==-1
 
-        if type(board) is np.ndarray:  # TODO - IS THIS OK ??????
+        if type(board) is np.ndarray:  # TODO - done -> object to array
             return player * board
 
         return player * np.array(board.num_board.pieces)
@@ -108,34 +95,13 @@ class TicTacToeGame(Game):
         # 8x8 numpy array (canonical board)
         return np.array(canonical_board).tostring()
 
+    def getScore(self, board, player):
+        b = Board(self.n)
+        b.num_board.pieces = np.copy(board.num_board.pieces)
+        return b.countDiff(player)
+
 
 def display(board):
-    n = board.num_board.shape[0]
+    board.obj_board.display_obj()
 
-    print("   ", end="")
-    for y in range(n):
-        print(y, "", end="")
-    print("")
-    print("  ", end="")
-    for _ in range(n):
-        print("-", end="-")
-    print("--")
-    for y in range(n):
-        print(y, "|", end="")  # print the row #
-        for x in range(n):
-            piece = board.num_board[y][x]  # get the piece to print
-            if piece == -1:
-                print("X ", end="")
-            elif piece == 1:
-                print("O ", end="")
-            else:
-                if x == n:
-                    print("-", end="")
-                else:
-                    print("- ", end="")
-        print("|")
-
-    print("  ", end="")
-    for _ in range(n):
-        print("-", end="-")
-    print("--")
+    board.num_board.display()
