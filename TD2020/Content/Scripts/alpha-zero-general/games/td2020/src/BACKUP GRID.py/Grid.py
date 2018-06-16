@@ -21,24 +21,44 @@ class Grid:
         # players
         self.players = dict()
 
-        self.MAX_ACTORS_ON_TILE = 4  # Predefined so neural network can recieve fixed array
-        self.ALL_ACTIONS = {"idle": 1, "up": 2, "down": 3, "right": 4, "left": 5, "mine_resources": 6, "return_resources": 7, "choose_enemy": 8, "attack": 9, "npc": 10,
-                            "rifle_infantry": 11, "town_hall": 12, "barracks": 13, "sentry": 14, "mining_shack": 15, "continue_building": 16}
+        self.MAX_ACTORS_ON_TILE = 4  # Predefined so neural network can receive fixed array
+        # self.ALL_ACTIONS = {"idle": 10, "up": 11, "down": 12, "right": 13, "left": 14, "mine_resources": 15, "return_resources": 16, "choose_enemy": 17, "attack": 18, "npc": 19, "rifle_infantry": 20, "town_hall": 21, "barracks": 22, "sentry": 23,
+        #                     "mining_shack": 24, "continue_building": 25}
+        # self.ALL_ACTIONS_INT = {10: "idle", 11: "up", 12: "down", 13: "right", 14: "left", 15: "mine_resources", 16: "return_resources", 17: "choose_enemy", 18: "attack", 19: "npc", 20: "rifle_infantry", 21: "town_hall", 22: "barracks", 23: "sentry",
+        #                         24: "mining_shack", 25: "continue_building"}
+
+        self.ALL_ACTIONS = {"idle": 10}
+        self.ALL_ACTIONS_INT = {10: "idle"}
+
+
+
+        self.iteration: int = 0  # game iteration
+        self.timeout_ticks: int = 1000
+
+        self.spawn_world(width, height)
+        self.spawn_players()
+
+
+    # add [][] indexer syntax to the Board
+    def __getitem__(self, index):
+        return self.tiles[index]
+
+    def spawn_world(self, world_width: int, world_height: int, ):
+        from games.td2020.src.Actors import Granite
+        # spawn granite
+        granite = Granite(int(world_width / 2), int(world_height / 2))
+        self[int(world_width / 2)][int(world_height / 2)].actors.append(granite)
 
     def spawn_players(self):
         # spawn players
 
         from games.td2020.src.Player import Player
-        self.players[-1] = Player(-1, self, 0, 0)
-        self.players[1] = Player(1, self, self.width - 1, self.height - 1)
+        self.players[-1] = Player(-1, self, 1, 0)
+        self.players[1] = Player(1, self, self.width - 2, self.height - 1)
 
         # spawn after they are created, so buildings can add themselves to this world for this player
         self.players[-1].initial_spawn()
         self.players[1].initial_spawn()
-
-    # add [][] indexer syntax to the Board
-    def __getitem__(self, index):
-        return self.tiles[index]
 
     def get_legal_moves_obj(self, color):
         moves = list()  # stores the legal moves.
@@ -53,7 +73,6 @@ class Grid:
                             newmoves = str(x) + " " + str(y) + " " + actor.short_name + str(actor.actions)
                             moves.append(newmoves)
         return list(moves)
-
 
     def getValidMoves(self):
         # returns binary flat vector
@@ -77,8 +96,8 @@ class Grid:
         return columns
 
     def display_obj(self):
-        # todo - make prefix of which team the piece is on board. If pieces of both teams are on same tile, make special suffix
-        display_str = ["".join(["-----"] * self.width) + "\n"]
+
+        display_str = ["".join(["-" * (2 * self.MAX_ACTORS_ON_TILE + 1)] * self.width) + "\n"]
 
         for i in range(self.width):
 
@@ -88,20 +107,27 @@ class Grid:
                 if np.size(tile.actors) > 1:
 
                     for actor in tile.actors:
-                        display_str.append(str(actor.numeric_value))
+                        display_str.append((("+" if actor.player == 1 else "-") if hasattr(actor, "player") else "*") + str(actor.numeric_value))
 
-                    display_str.extend([" "] * (self.MAX_ACTORS_ON_TILE - len(tile.actors)))
+                    display_str.extend(["  "] * (self.MAX_ACTORS_ON_TILE - len(tile.actors)))
 
                 elif np.size(tile.actors) == 1:
-                    display_str.append(tile.actors[0].short_name)
+                    display_str.append("  " + tile.actors[0].short_name + "  ")
                 else:
-                    display_str.append("    ")
+                    display_str.append("  " * self.MAX_ACTORS_ON_TILE)
                 display_str.append("|")
 
             # print("".join(row_str))
             display_str.append("\n")
             if i < self.height:
-                #    print( "".join(["-----"]*board.width))
-
-                display_str.append("".join(["-----"] * self.width) + "\n")
+                display_str.append("".join(["-" * (2 * self.MAX_ACTORS_ON_TILE + 1)] * self.width) + "\n")
         print("".join(display_str))
+
+    def timeout(self) -> bool:
+        # returns boolean that returns true when game has timeouted
+        if self.iteration > self.timeout_ticks:
+            print("---> TIMEOUT <---")
+            return True
+        # update iteration
+        self.iteration += 1
+        return False
