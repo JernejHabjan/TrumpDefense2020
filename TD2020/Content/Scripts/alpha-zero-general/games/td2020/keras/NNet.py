@@ -45,7 +45,8 @@ class NNetWrapper:
         print("printing target_pis shape", np.array(target_pis).shape)
         print("printing target_vs shape", np.array(target_vs).shape)
 
-        self.nnet.model.fit(x=input_boards, y=[target_pis, target_vs], batch_size=args.batch_size, epochs=args.epochs, callbacks=[self.tensorboard])
+        # self.nnet.model.fit(x=input_boards, y=[target_pis, target_vs], batch_size=args.batch_size, epochs=args.epochs, callbacks=[self.tensorboard])
+        self.nnet.model.fit(x=input_boards, y=[target_pis[:-1], target_vs], batch_size=args.batch_size, epochs=args.epochs, callbacks=[self.tensorboard])
 
     def predict(self, board):
         """
@@ -78,6 +79,11 @@ class NNetWrapper:
           [ 1  0 -1 -1 -1  0]
           [ 0  0  0  0  0  0]]]
         """
+
+        board = board[np.newaxis, :, :] # TODO - DODAMO DIMENZIJO ?????????
+
+
+        print("printing board size ", np.size(board))
 
         # run
         pi, v = self.nnet.model.predict(board)

@@ -1,5 +1,6 @@
 import sys
 
+import numpy as np
 from tensorflow.python.keras.layers import BatchNormalization, Activation, Reshape, Input, Dropout, Flatten, Dense, Conv2D
 from tensorflow.python.keras.models import Model
 from tensorflow.python.keras.optimizers import Adam
@@ -15,10 +16,10 @@ class OthelloNNet:
         self.args = args
 
         # Neural Net
-        self.input_boards = Input(shape=(self.board_x, self.board_y))  # s: batch_size x board_x x board_y
-        # input_boards shape=(?, 6, 6, 1)
-        x_image = Reshape((self.board_x, self.board_y, 1))(self.input_boards)  # batch_size  x board_x x board_y x 1
-        # x_image shape=(?, 6, 6, 1)
+        self.input_boards = Input(shape=(8, 8, 24))  # s: batch_size x board_x x board_y
+        x_image = Reshape((8, 8, 24))(self.input_boards)  # batch_size  x board_x x board_y x 1
+
+        print("shape of input", np.shape(self.input_boards), "x_image:", np.shape(x_image))
         # Conv2D layers need 4D inputs: (samples, width, height, input_channels), and will output (samples, modified_width, modified_height, filters)
 
         h_conv1 = Activation('relu')(BatchNormalization(axis=3)(Conv2D(args.num_channels, 3, padding='same')(x_image)))  # batch_size  x board_x x board_y x num_channels
