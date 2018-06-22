@@ -8,18 +8,21 @@ from tensorflow.python.keras.optimizers import Adam
 sys.path.append('..')
 
 
-class OthelloNNet:
+class TD2020NNet:
     def __init__(self, game, args):
         # game params
-        self.board_x, self.board_y = game.getBoardSize()
+        self.board_x, self.board_y, self.max_num_actors_on_tile_times_num_actions = game.getBoardSize()
+
+        print("TD2020NNet -",self.board_x, self.board_y,self.max_num_actors_on_tile_times_num_actions)
+
         self.action_size = game.getActionSize()
         self.args = args
 
         # Neural Net
-        self.input_boards = Input(shape=(8, 8, 24))  # s: batch_size x board_x x board_y
-        x_image = Reshape((8, 8, 24))(self.input_boards)  # batch_size  x board_x x board_y x 1
+        self.input_boards = Input(shape=(self.board_x, self.board_y, self.max_num_actors_on_tile_times_num_actions))  # s: batch_size x board_x x board_y x max_num_actors_on_tile_times_num_actions
+        x_image = Reshape((self.board_x, self.board_y, self.max_num_actors_on_tile_times_num_actions))(self.input_boards)  # batch_size  x board_x x board_y x max_num_actors_on_tile_times_num_actions
 
-        print("shape of input", np.shape(self.input_boards), "x_image:", np.shape(x_image))
+        # print("shape of input", np.shape(self.input_boards), "x_image:", np.shape(x_image))
         # Conv2D layers need 4D inputs: (samples, width, height, input_channels), and will output (samples, modified_width, modified_height, filters)
 
         h_conv1 = Activation('relu')(BatchNormalization(axis=3)(Conv2D(args.num_channels, 3, padding='same')(x_image)))  # batch_size  x board_x x board_y x num_channels

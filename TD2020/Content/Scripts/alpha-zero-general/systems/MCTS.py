@@ -33,9 +33,9 @@ class MCTS:
                     0.        , 0.        ])}
         """
 
-    def getActionProb(self, board,player, temp=1):
+    def getActionProb(self, board, player, temp=1):
 
-        print("getting action probability")
+        # print("getting action probability")
         """
         This function performs numMCTSSims simulations of MCTS starting from
         canonical_board.
@@ -47,10 +47,10 @@ class MCTS:
 
         # runs simulation multiple times
         for i in range(self.args.numMCTSSims):
-            self.search(board,player)
+            self.search(board, player)
 
         # get string representation of this board in canonical way - ugly string
-        s = self.game.stringRepresentation(self.game.getCanonicalForm(board,player))
+        s = self.game.stringRepresentation(self.game.getCanonicalForm(board, player))
         # stores number of counts for each action in given state - state "s"
         counts = [self.Nsa[(s, a)] if (s, a) in self.Nsa else 0 for a in range(self.game.getActionSize())]
 
@@ -95,14 +95,12 @@ class MCTS:
         #     self.Es[s] = self.game.getGameEnded(canonical_board, 1)
         #     # check if game has finished in this node
 
-
-        self.Es[s] = self.game.getGameEnded(board, player)
-
+        self.Es[s] = self.game.getGameEnded(board, 1)
 
         # check for terminal condition - end state
         if self.Es[s] != 0:
             # terminal node - return this state back
-            print("recieved terminal state", self.Es[s])
+            # print("recieved terminal state", self.Es[s])
             return -self.Es[s]
 
         # if state not yet in dictionary
@@ -189,7 +187,7 @@ class MCTS:
                 else:
                     u = self.args.cpuct * self.Ps[s][a] * math.sqrt(self.Ns[s] + EPS)  # Q = 0 ?
 
-                print("u ", u, "for current action", a) # todo printing U for action
+                # print("u ", u, "for current action", a) # todo printing U for action
 
                 if u > cur_best:
                     cur_best = u

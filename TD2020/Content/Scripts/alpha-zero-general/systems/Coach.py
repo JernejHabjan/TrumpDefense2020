@@ -7,15 +7,15 @@ from random import shuffle
 
 import numpy as np
 
-from Arena import Arena
-from MCTS import MCTS
-from pytorch_classification.utils import Bar, AverageMeter
+from systems.Arena import Arena
+from systems.MCTS import MCTS
+from systems.pytorch_classification.utils import Bar, AverageMeter
 
 
 class Coach:
     """
     This class executes the self-play + learning. It uses the functions defined
-    in Game and NeuralNet. args are specified in main.py.
+    in Game and NeuralNet. args are specified in learn.py.
     """
 
     def __init__(self, game, nnet, args):
@@ -77,7 +77,7 @@ class Coach:
             board, self.curPlayer = self.game.getNextState(board, self.curPlayer, action)
 
             # get winning player in variable "r"
-            r = self.game.getGameEnded(board, self.curPlayer)
+            r = self.game.getGameEnded(board, 1)
             # if game has ended
             if r != 0:
                 # x[0] -> board
@@ -106,12 +106,12 @@ class Coach:
                 end = time.time()
 
                 for eps in range(self.args.numEps):
-                    print("executing mcts episode")
+                    # print("executing mcts episode")
                     self.mcts = MCTS(self.game, self.nnet, self.args)  # reset search tree
 
                     iteration_train_examples += self.__executeEpisode()
 
-                    print("printing shape of single iteration train examples", np.size(iteration_train_examples))
+                    # print("printing shape of single iteration train examples", np.size(iteration_train_examples))
 
                     # bookkeeping + plot progress
                     eps_time.update(time.time() - end)

@@ -1,5 +1,7 @@
 import time
-from pytorch_classification.utils import Bar, AverageMeter
+
+from games.td2020.src.config_file import *
+from systems.pytorch_classification.utils import Bar, AverageMeter
 
 
 class Arena:
@@ -13,10 +15,10 @@ class Arena:
             player 1,2: two functions that takes board as input, return action
             game: Game object
             display: a function that takes board as input and prints it (e.g.
-                     display in othello/OthelloGame). Is necessary for verbose
+                     display in othello/Game). Is necessary for verbose
                      mode.
 
-        see othello/TD2020Players.py for an example. See pit.py for pitting
+        see othello/Players.py for an example. See pit.py for pitting
         human players/other baselines with each other.
         """
         self.player1 = player1  # function
@@ -34,6 +36,7 @@ class Arena:
             or
                 draw result returned from the game that is neither 1, -1, nor 0.
         """
+
         players = [self.player2, None, self.player1]
         # set current player
         cur_player = 1
@@ -44,31 +47,31 @@ class Arena:
         it = 0
 
         # while game not ended
-        while self.game.getGameEnded(board, cur_player) == 0:
+        while self.game.getGameEnded(board, 1) == 0:
             it += 1
             # draw game
             if verbose:
                 assert self.display
-                print("Turn ", str(it), "Player ", str(cur_player))
+
                 self.display(board)
+                print("Turn ", str(it), "Player ", str(cur_player))
+                print("player ", players[cur_player+1])
 
             # function of player that takes board as input
             # executes function or method that player represents
-            # human player -> <bound method HumanOthelloPlayer.play of <othello.OthelloPlayers.HumanOthelloPlayer object at ...>>
+            # human player -> <bound method HumanPlayer.play of <othello.OthelloPlayers.HumanPlayer object at ...>>
             # nnet player -> <function n1p at ....>
             funct = players[cur_player + 1]
             # retrieves action
-            action = funct(board)
-            print("action chosen", action)
+            action = funct(board, cur_player)  # TODO - ADDED CURR PLAYER PARAMETER TO ACTION - SHOULD IT BE CUR PLAYER + 1 ?????? or -curr_player??????????
+            action_arr = self.game.actionIntoArr(board, action)
+            if verbose:
+                print("action chosen", action_arr[0], action_arr[1], action_arr[2], ALL_ACTIONS_INT[action_arr[3]])
             valids = self.game.getValidMoves(board, cur_player)
 
             # check if action is valid
-            # if valids[action] == 0:  # TODO - COMMENTED ASSERT ?????????? ACTION MAY BE 0 ??????????? WHAT IS ACTION 0 ??????????
-            #     assert valids[action] > 0
-
-
-
-
+            if valids[action] == 0:
+                print("Arena", "ERROR ---- Action not in valids", action)
 
             # apply action
             board, cur_player = self.game.getNextState(board, cur_player, action)
@@ -109,6 +112,7 @@ class Arena:
         for _ in range(num):
             # play this single game
             game_result = self.__playGame(verbose=verbose)
+            print("Arena", "printing game result", game_result)
             # check who won - player 1 or 2
             if game_result == 1:
                 one_won += 1

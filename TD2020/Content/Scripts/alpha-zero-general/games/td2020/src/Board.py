@@ -13,7 +13,11 @@ x is the column, y is the row.
 
 # noinspection PyUnresolvedReferences
 from games.td2020.src.Actors import Granite, MyActor
+from games.td2020.src.Graphics import init_visuals, update_graphics
+from games.td2020.src.config_file import *
 import numpy as np
+
+from systems.utils import DotDict
 
 
 class Tile:
@@ -25,30 +29,21 @@ class Tile:
 
 class Board:
 
-    def __init__(self, n: int):
-        # grid
-        self.num = n * n
-        self.width = n
-        self.height = n
-        self.tiles = [[Tile(x, y) for x in range(n)] for y in range(n)]
+    def __init__(self, args: DotDict):
+        # get parameters
+        self.draw_pygame = args.draw_pygame
+        self.width = args.width
+        self.height = args.height
+        self.fps = args.fps
+        self.verbose = args.verbose
+
+        # create grid
+        self.tiles = [[Tile(x, y) for x in range(self.width)] for y in range(self.height)]
 
         # players
         self.players = dict()
 
-        self.MAX_ACTORS_ON_TILE = 4  # Predefined so neural network can receive fixed array
-        self.ALL_ACTIONS = {"idle": 10, "up": 11, "down": 12, "right": 13, "left": 14, "mine_resources": 15, "return_resources": 16, "choose_enemy": 17, "attack": 18, "npc": 19, "rifle_infantry": 20, "town_hall": 21, "barracks": 22, "sentry": 23,
-                            "mining_shack": 24, "continue_building": 25}
-        self.ALL_ACTIONS = {"idle": 10, "npc": 19, "up": 11, "down": 12, "right": 13, "left": 14}
-
-        self.ALL_ACTIONS_INT = dict((y, x) for x, y in self.ALL_ACTIONS.items())
-        print("ALL ACTIONS INT", self.ALL_ACTIONS_INT)
-        self.ALL_ACTIONS_LEN = len(self.ALL_ACTIONS)
-
-        # self.ALL_ACTIONS = {"idle": 10, "up": 11, "down": 12, "right": 13, "left": 14}
-        # self.ALL_ACTIONS_INT = {10: "idle", 11: "up", 12: "down", 13: "right", 14: "left"}
-
         self.iteration: int = 0  # game iteration
-        self.timeout_ticks: int = 50
 
         self.spawn_world(self.width, self.height)
         self.spawn_players()
@@ -98,50 +93,51 @@ class Board:
             for x in range(self.width):
                 actors_in_tile = []
                 actors = self[x][y].actors
-                for i in range(self.MAX_ACTORS_ON_TILE):
+                for i in range(MAX_ACTORS_ON_TILE):
                     actor = actors[i]  # now actor can be empty or it can consist of object MyActor...
 
-                    valid_actions = [0] * self.ALL_ACTIONS_LEN
-                    for j, (action_str, action_int) in enumerate(self.ALL_ACTIONS.items()):
+                    valid_actions = [0] * ALL_ACTIONS_LEN
+                    for j, (action_str, action_int) in enumerate(ALL_ACTIONS.items()):
                         valid_actions[j] = actor.can_execute_action(action_str, self)
                     actors[i].append(valid_actions)
                 row.append(actors_in_tile)
             columns.append(row)
         return columns
 
-    def display_obj(self):
+    def display(self):
+        if not self.verbose:
+            return
 
-        display_str = ["".join(["-" * (2 * self.MAX_ACTORS_ON_TILE + 1)] * self.width) + "\n"]
+        display_str = ["\n" + "".join(["-" * (2 * MAX_ACTORS_ON_TILE + 1)] * self.width) + "-\n|"]
         for y in range(self.height):
             for x in range(self.width):
                 tile = self[x][y]
                 if np.size(tile.actors) > 1:
-
                     for actor in tile.actors:
                         display_str.append((("+" if actor.player == 1 else "-") if hasattr(actor, "player") else "*") + str(actor.numeric_value))
-
-                    display_str.extend(["  "] * (self.MAX_ACTORS_ON_TILE - len(tile.actors)))
-
+                    display_str.extend(["  "] * (MAX_ACTORS_ON_TILE - len(tile.actors)))
                 elif np.size(tile.actors) == 1:
                     display_str.append("  " + tile.actors[0].short_name + "  ")
                 else:
-                    display_str.append("  " * self.MAX_ACTORS_ON_TILE)
+                    display_str.append("  " * MAX_ACTORS_ON_TILE)
                 display_str.append("|")
-
-            # print("".join(row_str))
             display_str.append("\n")
             if y < self.height:
-                display_str.append("".join(["-" * (2 * self.MAX_ACTORS_ON_TILE + 1)] * self.width) + "\n")
+                display_str.append("".join(["-" * (2 * MAX_ACTORS_ON_TILE + 1)] * self.width) + "-\n")
+            if y < self.height - 1:
+                display_str.append("|")
         print("".join(display_str))
 
+        # Display using pygame
+        # warning - do not assign pygame canvas to self as it cannot be later copied via deepcopy
+        if self.draw_pygame:
+            game_display, clock = init_visuals(self.width, self.height, self.verbose)
+            update_graphics(self, game_display, clock, self.fps)
+
     def timeout(self) -> bool:
-        # print("checking timeout iteration ", self.iteration)
-        # returns boolean that returns true when game timeouts
 
-        print("this world has iteration ", self.iteration )
-
-        if self.iteration > self.timeout_ticks:
-            print("---> TIMEOUT <---")
+        if self.iteration > TIMEOUT_TICKS:
+            # board has timeouted
             return True
         # update iteration
         self.iteration += 1

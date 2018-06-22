@@ -1,11 +1,8 @@
-from Coach import Coach
-from games.othello.OthelloGame import OthelloGame as Game
-from games.othello.keras.NNet import NNetWrapper as NNet
-
-from games.td2020.TD2020Game import OthelloGame as Game
+from systems.Coach import Coach
+from games.td2020.Game import Game
 from games.td2020.keras.NNet import NNetWrapper as NNet
 
-from utils import *
+from systems.utils import *
 
 # install packages:
 # conda install tensorflow
@@ -31,12 +28,12 @@ args = DotDict({
 
 # noinspection PyRedeclaration
 args = DotDict({
-    'numIters':10,
-    'numEps': 10,
+    'numIters': 4,
+    'numEps': 4,
     'tempThreshold': 5,
     'updateThreshold': 0.6,
     'maxlenOfQueue': 200000,
-    'numMCTSSims': 500,
+    'numMCTSSims': 200,
     'arenaCompare': 10,
     'cpuct': 1,
 
@@ -44,11 +41,18 @@ args = DotDict({
     'load_model': False,
     'load_folder_file': ('./pretrained_models/othello/keras/', '6x6 checkpoint_145.pth.tar'),
     'numItersForTrainExamplesHistory': 20,
+
+    'width': 8,
+    'height': 8,
+    'verbose': True,
+    'draw_pygame':False,
+    'fps': 300,
+
 })
 
 if __name__ == "__main__":
 
-    g = Game(8)
+    g = Game(args)
     nnet = NNet(g)
 
     if args.load_model:
